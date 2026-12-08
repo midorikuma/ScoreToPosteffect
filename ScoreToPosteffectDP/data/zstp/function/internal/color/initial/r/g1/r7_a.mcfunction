@@ -1,0 +1,4 @@
+execute if score @s zstp-r matches 160.. run return run posteffect add @s zstp:c/2/1/a
+execute if score @s zstp-r matches 144.. run return run posteffect add @s zstp:c/2/1/9
+execute if score @s zstp-r matches 128.. run return run posteffect add @s zstp:c/2/1/8
+return run posteffect add @s zstp:c/2/1/7

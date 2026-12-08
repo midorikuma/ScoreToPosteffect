@@ -1,0 +1,32 @@
+{
+	"targets": {
+		"bus": {
+			"width": 4,
+			"height": 1
+		}
+	},
+	"passes": [
+		{
+			"vertex_shader": "stp_display:post/capture",
+			"fragment_shader": "stp_display:post/capture",
+			"inputs": [
+				{
+					"sampler_name": "In",
+					"target": "minecraft:main"
+				}
+			],
+			"output": "bus"
+		},
+		{
+			"vertex_shader": "stp_display:post/panel",
+			"fragment_shader": "stp_display:post/panel",
+			"inputs": [
+				{
+					"sampler_name": "In",
+					"target": "bus"
+				}
+			],
+			"output": "minecraft:main"
+		}
+	]
+}

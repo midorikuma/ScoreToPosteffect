@@ -1,0 +1,34 @@
+{
+	"targets": {
+		"saved": {
+			"width": 4,
+			"height": 1,
+			"persistent": true,
+			"clear_color": 0
+		}
+	},
+	"passes": [
+		{
+			"vertex_shader": "scoretoposteffect:post/bridge131_capture",
+			"fragment_shader": "scoretoposteffect:post/bridge110_capture",
+			"inputs": [
+				{
+					"sampler_name": "In",
+					"target": "minecraft:main"
+				}
+			],
+			"output": "saved"
+		},
+		{
+			"vertex_shader": "scoretoposteffect:post/all4",
+			"fragment_shader": "scoretoposteffect:post/bridge110_restore",
+			"inputs": [
+				{
+					"sampler_name": "In",
+					"target": "saved"
+				}
+			],
+			"output": "minecraft:main"
+		}
+	]
+}

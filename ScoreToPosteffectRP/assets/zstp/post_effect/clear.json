@@ -1,0 +1,10 @@
+{
+	"passes": [
+		{
+			"vertex_shader": "scoretoposteffect:post/all4",
+			"fragment_shader": "scoretoposteffect:post/bridge110_clear",
+			"inputs": [],
+			"output": "minecraft:main"
+		}
+	]
+}

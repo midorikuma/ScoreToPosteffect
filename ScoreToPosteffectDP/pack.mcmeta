@@ -1,0 +1,13 @@
+{
+	"pack": {
+		"description": "ScoreToPosteffectDP - Data pack for scoreboard transmission",
+		"min_format": [
+			129,
+			0
+		],
+		"max_format": [
+			129,
+			0
+		]
+	}
+}

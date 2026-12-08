@@ -1,0 +1,4 @@
+execute if score #work zstp-sent matches 5.. run return run posteffect add @s zstp:c/3/2/5
+execute if score #work zstp-sent matches 4.. run return run posteffect add @s zstp:c/3/2/4
+execute if score #work zstp-sent matches 3.. run return run posteffect add @s zstp:c/3/2/3
+return run posteffect add @s zstp:c/3/2/2

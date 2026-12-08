@@ -1,0 +1,25 @@
+{
+	"targets": {},
+	"passes": [
+		{
+			"vertex_shader": "scoretoposteffect:post/all20",
+			"fragment_shader": "scoretoposteffect:post/slot_init",
+			"inputs": [],
+			"output": "minecraft:main",
+			"uniforms": {
+				"STPConfig": [
+					{
+						"name": "Data",
+						"type": "vec4",
+						"value": [
+							0.054901960784313725,
+							0.996078431372549,
+							0.3686274509803922,
+							0
+						]
+					}
+				]
+			}
+		}
+	]
+}
