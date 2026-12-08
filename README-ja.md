@@ -6,7 +6,7 @@ ScoreToPosteffect は、スコアボードの値をポストエフェクトシ�
 
 ## 準備
 
-1. Minecraft Java Edition `26.4-rc-1` で、`ScoreToPosteffectDP` をワールドの `datapacks` フォルダに入れます。
+1. Minecraft Java Edition で、`ScoreToPosteffectDP` をワールドの `datapacks` フォルダに入れます。
 2. `ScoreToPosteffectRP` をクライアントの `resourcepacks` フォルダに入れ、有効にします。ゲーム内で値を表示する場合は `ScoreDisplayRP` も追加して有効にします。
 3. ワールドで `/reload` を実行します。
 
