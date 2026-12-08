@@ -46,4 +46,4 @@ Call `stp_init();` once in `main()` before reading the variables. Enable your re
 | `ScoreRGBA` | RGBA from `stp.r`, `stp.g`, `stp.b`, and `stp.a` (`ivec4`, 0–255 per channel). Read individual channels with `ScoreR`, `ScoreG`, `ScoreB`, and `ScoreA`. |
 | `ScoreValid` | Whether received values are valid (`bool`). Check this before using them. |
 
-When drawing back to `minecraft:main`, use an intermediate target. Keep pixels `(0, 0)` through `(19, 0)` intact and preserve `minecraft:end_of_frame`. See [the ScoreDisplayRP effect definition](ScoreDisplayRP/assets/stp/post_effect/score.json) for how the passes are connected.
+See [the ScoreDisplayRP effect definition](ScoreDisplayRP/assets/stp/post_effect/score.json) for a working example.

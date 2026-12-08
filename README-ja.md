@@ -46,4 +46,4 @@ uniform sampler2D InSampler;
 | `ScoreRGBA` | `stp.r`、`stp.g`、`stp.b`、`stp.a` から送った色（`ivec4`、各成分は 0〜255）。各成分は `ScoreR`、`ScoreG`、`ScoreB`、`ScoreA` で読めます。 |
 | `ScoreValid` | 有効な値を受け取れているか（`bool`）。真のときに受信した値を使えます。 |
 
-`minecraft:main` に描き戻すときは中間ターゲットを使います。`(0, 0)` から `(19, 0)` までのピクセルを保持し、`minecraft:end_of_frame` を維持してください。パスのつなぎ方は [ScoreDisplayRP のエフェクト定義](ScoreDisplayRP/assets/stp/post_effect/score.json) を参照できます。
+実例は [ScoreDisplayRP のエフェクト定義](ScoreDisplayRP/assets/stp/post_effect/score.json) を参照してください。
