@@ -1,6 +1,6 @@
-# ScoreToPosteffect
+日本語 | [English](README.md)
 
-[English](README.md)
+# ScoreToPosteffect
 
 ScoreToPosteffect は、スコアボードの値をポストエフェクトシェーダーに渡す Minecraft Java Edition 向けライブラリです。Mod、NBT 操作、動的マクロ、常時実行される tick 関数は不要です。
 
