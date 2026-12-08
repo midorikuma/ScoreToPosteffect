@@ -2,7 +2,7 @@
 
 # ScoreToPosteffect
 
-A Minecraft Java Edition library that exposes scoreboard values to post-effect shaders without mods, NBT operations, dynamic macros, or a continuously running tick function.
+A Minecraft Java Edition library that exposes scoreboard values to post-effect shaders.
 
 ## Packs
 
