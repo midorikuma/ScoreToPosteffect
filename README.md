@@ -6,7 +6,7 @@ A Minecraft Java Edition library that exposes scoreboard values to post-effect s
 
 ## Setup
 
-1. In Minecraft Java Edition `26.4-rc-1`, put `ScoreToPosteffectDP` in the world's `datapacks` folder.
+1. In Minecraft Java Edition , put `ScoreToPosteffectDP` in the world's `datapacks` folder.
 2. Put `ScoreToPosteffectRP` in the client's `resourcepacks` folder and enable it. To use the in-game display, add and enable `ScoreDisplayRP` as well.
 3. Run `/reload` in the world.
 
