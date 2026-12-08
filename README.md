@@ -28,71 +28,22 @@ To send a color, also set `stp.r`, `stp.g`, `stp.b`, and `stp.a` to values from 
 
 With `ScoreDisplayRP` enabled, run `/posteffect add @s stp:score` as a player. Run `/posteffect remove @s stp:score` to hide the display.
 
-## Read values in a custom post effect
+## Read values in an additional post effect
 
-Add these two files to your resource pack and enable it alongside `ScoreToPosteffectRP`. For a new pack, start with the [pack metadata from ScoreDisplayRP](ScoreDisplayRP/pack.mcmeta).
-
-**`assets/example/post_effect/score_time.json`**
-
-The first pass binds `minecraft:main` to `InSampler` and writes to `swap`. The second pass copies `swap` back to the screen.
-
-```json
-{
-  "targets": { "swap": {} },
-  "passes": [
-    {
-      "vertex_shader": "minecraft:core/screentriangle",
-      "fragment_shader": "example:post/score_time",
-      "inputs": [{ "sampler_name": "In", "target": "minecraft:main" }],
-      "output": "swap"
-    },
-    {
-      "vertex_shader": "minecraft:core/screentriangle",
-      "fragment_shader": "minecraft:post/blit",
-      "inputs": [{ "sampler_name": "In", "target": "swap" }],
-      "uniforms": {
-        "BlitConfig": [
-          { "name": "ColorModulate", "type": "vec4", "value": [1.0, 1.0, 1.0, 1.0] }
-        ]
-      },
-      "output": "minecraft:main"
-    }
-  ]
-}
-```
-
-**`assets/example/shaders/post/score_time.fsh`**
-
-Call `stp_init();` once in the scope that reads the values. When `ScoreValid` is true, `Score` is the sent score, `ScoreRGBA` is the sent color, and `Time` is the elapsed game time in seconds since `stp:update` (wraps every 1,200 seconds).
+Set the input target of your reading pass to `minecraft:main` and `sampler_name` to `In`. Declare the sampler before including the library.
 
 ```glsl
-#version 330
-#extension GL_ARB_separate_shader_objects : require
-
 uniform sampler2D InSampler;
 #include <scoretoposteffect:score.glsl>
-layout(location = 0) out vec4 fragColor;
-
-void main() {
-    ivec2 pixel = ivec2(gl_FragCoord.xy);
-    fragColor = texelFetch(InSampler, pixel, 0);
-    if (ScoreReserved(pixel) || pixel.x >= 48 || pixel.y >= 48) return;
-
-    stp_init();
-    if (!ScoreValid) return;
-
-    float strength = clamp(float(Score) / 100.0, 0.0, 1.0);
-    float fade = clamp(Time, 0.0, 1.0);
-    fragColor.rgb = mix(fragColor.rgb, vec3(0.2, 0.6, 1.0), strength * fade);
-}
 ```
 
-Run these commands as a player. A small blue patch fades in over one game second, with its final intensity controlled by the score. To remove the effect, run `/posteffect remove @s example:score_time`.
+Call `stp_init();` once in `main()` before reading the variables. Enable your resource pack alongside `ScoreToPosteffectRP`, run `/posteffect add @s <namespace>:<effect>` as a player, then send values with `/function stp:update`.
 
-```mcfunction
-/posteffect add @s example:score_time
-/scoreboard players set @s stp.s 100
-/function stp:update
-```
+| Variable | Meaning |
+| --- | --- |
+| `Score` | The score sent from `stp.s` (`int`). |
+| `Time` | Game seconds since the last `stp:update` (`float`, wraps at 1,200 seconds). |
+| `ScoreRGBA` | RGBA from `stp.r`, `stp.g`, `stp.b`, and `stp.a` (`ivec4`, 0–255 per channel). Read individual channels with `ScoreR`, `ScoreG`, `ScoreB`, and `ScoreA`. |
+| `ScoreValid` | Whether received values are valid (`bool`). Check this before using them. |
 
-When modifying the example, keep pixels `(0, 0)` through `(19, 0)` intact and preserve `minecraft:end_of_frame`. [ScoreDisplayRP's effect definition](ScoreDisplayRP/assets/stp/post_effect/score.json) and [capture shader](ScoreDisplayRP/assets/stp_display/shaders/post/capture.vsh) show how to pass the decoded values to a later pass via a 4×1 target.
+When drawing back to `minecraft:main`, use an intermediate target. Keep pixels `(0, 0)` through `(19, 0)` intact and preserve `minecraft:end_of_frame`. See [the ScoreDisplayRP effect definition](ScoreDisplayRP/assets/stp/post_effect/score.json) for how the passes are connected.

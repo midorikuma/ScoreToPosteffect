@@ -28,71 +28,22 @@ ScoreToPosteffect は、スコアボードの値をポストエフェクトシ�
 
 `ScoreDisplayRP` を有効にした状態で、プレイヤーとして `/posteffect add @s stp:score` を実行します。表示を消すには `/posteffect remove @s stp:score` を実行します。
 
-## 独自のポストエフェクトで値を読む
+## 追加のポストエフェクトで値を受け取る
 
-次の2ファイルを自分のリソースパックに追加し、`ScoreToPosteffectRP` と一緒に有効にします。新しくパックを作る場合は、[ScoreDisplayRP の pack.mcmeta](ScoreDisplayRP/pack.mcmeta) をひな形にできます。
-
-**`assets/example/post_effect/score_time.json`**
-
-最初のパスは `minecraft:main` を `InSampler` に割り当て、結果を `swap` に描画します。次のパスで `swap` を画面に戻します。
-
-```json
-{
-  "targets": { "swap": {} },
-  "passes": [
-    {
-      "vertex_shader": "minecraft:core/screentriangle",
-      "fragment_shader": "example:post/score_time",
-      "inputs": [{ "sampler_name": "In", "target": "minecraft:main" }],
-      "output": "swap"
-    },
-    {
-      "vertex_shader": "minecraft:core/screentriangle",
-      "fragment_shader": "minecraft:post/blit",
-      "inputs": [{ "sampler_name": "In", "target": "swap" }],
-      "uniforms": {
-        "BlitConfig": [
-          { "name": "ColorModulate", "type": "vec4", "value": [1.0, 1.0, 1.0, 1.0] }
-        ]
-      },
-      "output": "minecraft:main"
-    }
-  ]
-}
-```
-
-**`assets/example/shaders/post/score_time.fsh`**
-
-値を読むスコープ内で `stp_init();` を一度呼び出します。`ScoreValid` が真なら、`Score` は送信したスコア、`ScoreRGBA` は送信した色、`Time` は `stp:update` からのゲーム内経過秒数です。`Time` は1,200秒ごとに折り返します。
+読み取りパスの入力ターゲットを `minecraft:main`、`sampler_name` を `In` にします。シェーダーでサンプラーを宣言してからライブラリを読み込みます。
 
 ```glsl
-#version 330
-#extension GL_ARB_separate_shader_objects : require
-
 uniform sampler2D InSampler;
 #include <scoretoposteffect:score.glsl>
-layout(location = 0) out vec4 fragColor;
-
-void main() {
-    ivec2 pixel = ivec2(gl_FragCoord.xy);
-    fragColor = texelFetch(InSampler, pixel, 0);
-    if (ScoreReserved(pixel) || pixel.x >= 48 || pixel.y >= 48) return;
-
-    stp_init();
-    if (!ScoreValid) return;
-
-    float strength = clamp(float(Score) / 100.0, 0.0, 1.0);
-    float fade = clamp(Time, 0.0, 1.0);
-    fragColor.rgb = mix(fragColor.rgb, vec3(0.2, 0.6, 1.0), strength * fade);
-}
 ```
 
-プレイヤーとして次のコマンドを実行すると、小さな青い四角がゲーム内の1秒で徐々に現れます。青色の強さはスコアで変わります。エフェクトを外すには `/posteffect remove @s example:score_time` を実行します。
+`main()` で変数を読む前に `stp_init();` を一度呼び出します。自分のリソースパックを `ScoreToPosteffectRP` と一緒に有効にし、プレイヤーとして `/posteffect add @s <namespace>:<effect>` でエフェクトを追加し、`/function stp:update` で値を送ります。
 
-```mcfunction
-/posteffect add @s example:score_time
-/scoreboard players set @s stp.s 100
-/function stp:update
-```
+| 変数 | 内容 |
+| --- | --- |
+| `Score` | `stp.s` から送ったスコア（`int`）。 |
+| `Time` | 最後の `stp:update` からのゲーム内経過秒数（`float`、1,200 秒で折り返し）。 |
+| `ScoreRGBA` | `stp.r`、`stp.g`、`stp.b`、`stp.a` から送った色（`ivec4`、各成分は 0〜255）。各成分は `ScoreR`、`ScoreG`、`ScoreB`、`ScoreA` で読めます。 |
+| `ScoreValid` | 有効な値を受け取れているか（`bool`）。真のときに受信した値を使えます。 |
 
-例を変更する場合は、`(0, 0)` から `(19, 0)` までのピクセルを保持し、`minecraft:end_of_frame` を維持してください。[ScoreDisplayRP のエフェクト定義](ScoreDisplayRP/assets/stp/post_effect/score.json)と[取り込み用シェーダー](ScoreDisplayRP/assets/stp_display/shaders/post/capture.vsh)は、読み取った値を 4×1 の中間ターゲットで次のパスに渡す実例です。
+`minecraft:main` に描き戻すときは中間ターゲットを使います。`(0, 0)` から `(19, 0)` までのピクセルを保持し、`minecraft:end_of_frame` を維持してください。パスのつなぎ方は [ScoreDisplayRP のエフェクト定義](ScoreDisplayRP/assets/stp/post_effect/score.json) を参照できます。
