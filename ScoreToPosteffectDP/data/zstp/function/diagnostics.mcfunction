@@ -1,4 +1,4 @@
-scoreboard players get @s stp.s
+scoreboard players get @s stp.score
 scoreboard players get @s zstp-sent
 scoreboard players get @s zstp-at
 scoreboard players get @s stp.r

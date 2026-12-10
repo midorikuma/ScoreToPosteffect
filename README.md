@@ -2,48 +2,65 @@
 
 # ScoreToPosteffect
 
-A Minecraft Java Edition library that exposes scoreboard values to post-effect shaders.
+A library for Minecraft Java Edition 26.4 that passes scoreboard values to Shadertoy-style post-effect shaders.
 
-## Setup
+## Set up
 
-1. In Minecraft Java Edition , put `ScoreToPosteffectDP` in the world's `datapacks` folder.
-2. Put `ScoreToPosteffectRP` in the client's `resourcepacks` folder and enable it. To use the in-game display, add and enable `ScoreDisplayRP` as well.
-3. Run `/reload` in the world.
-
-## Send values
-
-Run these commands as a player.
+1. Put `ScoreToPosteffectDP` in the world's `datapacks` folder and enable `ScoreToPosteffectRP` in the client's `resourcepacks` folder.
+2. Run the following commands as a player to send a score and show the built-in display.
 
 ```mcfunction
-/scoreboard players set @s stp.s 12345
+/reload
+/scoreboard players set @s stp.score 12345
 /function stp:update
+/posteffect add @s scoretoposteffect:score
 ```
 
-To send a color, also set `stp.r`, `stp.g`, `stp.b`, and `stp.a` to values from 0 to 255 before running `stp:update`. Wait at least 2 ticks between updates.
+## Read values in an existing post effect
 
-- `/function stp:refresh` resends the last values without resetting the timer.
-- `/function stp:stop` clears the values held by the shader.
-
-## Display values in game
-
-With `ScoreDisplayRP` enabled, run `/posteffect add @s stp:score` as a player. Run `/posteffect remove @s stp:score` to hide the display.
-
-## Read values in an additional post effect
-
-Set the input target of your reading pass to `minecraft:main` and `sampler_name` to `In`. Declare the sampler before including the library.
+After binding `minecraft:main` as `"sampler_name": "In"` in the reading pass of your post-effect JSON, add the following to your `.fsh`:
 
 ```glsl
 uniform sampler2D InSampler;
 #include <scoretoposteffect:score.glsl>
 ```
 
-Call `stp_init();` once in `main()` before reading the variables. Enable your resource pack alongside `ScoreToPosteffectRP`, run `/posteffect add @s <namespace>:<effect>` as a player, then send values with `/function stp:update`.
+In `.fsh`, call `stp_init();` once before reading values in `main()`.
 
-| Variable | Meaning |
+```glsl
+void main() {
+	stp_init();
+	// Read stp.score, stp.rgba, and stp.time when stp.valid is true.
+}
+```
+
+The variables available from scoreboard values are as follows:
+
+| Variable | Description |
 | --- | --- |
-| `Score` | The score sent from `stp.s` (`int`). |
-| `Time` | Game seconds since the last `stp:update` (`float`, wraps at 1,200 seconds). |
-| `ScoreRGBA` | RGBA from `stp.r`, `stp.g`, `stp.b`, and `stp.a` (`ivec4`, 0–255 per channel). Read individual channels with `ScoreR`, `ScoreG`, `ScoreB`, and `ScoreA`. |
-| `ScoreValid` | Whether received values are valid (`bool`). Check this before using them. |
+| `stp.score` | Value from `stp.score` (`int`) |
+| `stp.rgba` | Values from `stp.r`–`stp.a` (`ivec4`, 0–255; individually `stp.r`–`.a`) |
+| `stp.time` | Elapsed seconds since `/function stp:update` (`float`) |
+| `stp.valid` | Whether a valid value is available (`bool`) |
 
-See [the ScoreDisplayRP effect definition](ScoreDisplayRP/assets/stp/post_effect/score.json) for a working example.
+See [`custom`](ScoreToPosteffectRP/assets/custom) ([`custom.json`](ScoreToPosteffectRP/assets/custom/post_effect/custom.json) / [`custom.fsh`](ScoreToPosteffectRP/assets/custom/shaders/post/custom.fsh)) for a minimal example.
+
+## Add a Shadertoy effect
+
+Place your Shadertoy Image code in a `.fsh` file and prepend these four lines:
+
+```glsl
+#version 330 // #
+#ifndef GL_ES
+# include <scoretoposteffect:shadertoy/fragment.glsl>
+#endif
+```
+
+Copy [`custom.json`](ScoreToPosteffectRP/assets/custom/post_effect/custom.json) to `assets/<namespace>/post_effect/<name>.json` and set `fragment_shader` in the second pass to your `.fsh` (for example, `"example:post/wave"`). Reload with **F3+T** and run `/posteffect add @s <namespace>:<name>`. [`custom`](ScoreToPosteffectRP/assets/custom) is also an example of this format.
+
+| Variable | Description |
+| --- | --- |
+| `iSampleRate` | Value from `stp.score` (`float`) |
+| `iMouse` | `stp.rgba` (values from `stp.r`–`stp.a`, `vec4`) |
+| `iTime` | `stp.time` (elapsed seconds since `/function stp:update`, `float`) |
+| `iResolution` | Render target size (`vec3`) |

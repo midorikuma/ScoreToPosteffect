@@ -1,4 +1,4 @@
-scoreboard objectives add stp.s dummy
+scoreboard objectives add stp.score dummy
 scoreboard objectives add zstp-sent dummy
 scoreboard objectives add zstp-at dummy
 scoreboard objectives add stp.r dummy

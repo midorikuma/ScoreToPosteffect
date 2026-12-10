@@ -46,6 +46,22 @@ float stp_elapsed(uvec4 p) {
 	if (abs(delta) < 0.002 || delta >= 24000.0) return 0.0;
 	return (delta < 0.0 ? delta + 24000.0 : delta) / 20.0;
 }
+struct Stp {
+	int score;
+	ivec4 rgba;
+	int r;
+	int g;
+	int b;
+	int a;
+	float time;
+	bool valid;
+};
+
+Stp stp_make(uvec4 p) {
+	ivec4 rgba = ivec4(stp_rgba(p.y));
+	return Stp(stp_decode(p.x), rgba, rgba.r, rgba.g, rgba.b, rgba.a, stp_elapsed(p), p.w != 0u);
+}
+
 #ifndef STP_SAMPLER
 #define STP_SAMPLER InSampler
 #endif
@@ -55,22 +71,13 @@ float stp_elapsed(uvec4 p) {
 #endif
 #if defined(STP_VERTEX)
 layout(location = STP_LOCATION) flat out uvec4 stp_v;
-#define stp_init() (stp_v=stp_packet(STP_SAMPLER))
-#define STP_DATA stp_v
+#define stp_init() (stp_v = stp_packet(STP_SAMPLER))
+#define stp (stp_make(stp_v))
 #elif defined(STP_FRAGMENT)
 layout(location = STP_LOCATION) flat in uvec4 stp_v;
-#define STP_DATA stp_v
+#define stp (stp_make(stp_v))
 #else
-// Declare once in the scope that uses Score, ScoreRGBA and Time.
-#define stp_init() uvec4 stp_local = stp_packet(STP_SAMPLER)
-#define STP_DATA stp_local
+// Declare once in the scope that uses stp.score, stp.rgba, stp.time and stp.valid.
+#define stp_init() Stp stp = stp_make(stp_packet(STP_SAMPLER))
 #endif
-#define Score (stp_decode((STP_DATA).x))
-#define ScoreValid ((STP_DATA).w!=0u)
-#define ScoreRGBA (ivec4(stp_rgba((STP_DATA).y)))
-#define ScoreR (int((STP_DATA).y&255u))
-#define ScoreG (int(((STP_DATA).y>>8u)&255u))
-#define ScoreB (int(((STP_DATA).y>>16u)&255u))
-#define ScoreA (int(((STP_DATA).y>>24u)&255u))
-#define Time (stp_elapsed(STP_DATA))
 #endif

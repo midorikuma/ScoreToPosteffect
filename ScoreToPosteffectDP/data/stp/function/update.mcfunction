@@ -1,8 +1,8 @@
-execute unless entity @s[type=minecraft:player,scores={stp.s=..2147483647,stp.r=..2147483647,stp.g=..2147483647,stp.b=..2147483647,stp.a=..2147483647}] run return run function zstp:initialize
+execute unless entity @s[type=minecraft:player,scores={stp.score=..2147483647,stp.r=..2147483647,stp.g=..2147483647,stp.b=..2147483647,stp.a=..2147483647}] run return run function zstp:initialize
 
 execute if score @s zstp-at matches 0.. run function zstp:internal/release
 
-scoreboard players operation @s zstp-sent = @s stp.s
+scoreboard players operation @s zstp-sent = @s stp.score
 
 scoreboard players operation @s zstp-r = @s stp.r
 execute unless score @s zstp-r matches 0 run scoreboard players operation @s zstp-r *= #rgba_mul zstp-sent

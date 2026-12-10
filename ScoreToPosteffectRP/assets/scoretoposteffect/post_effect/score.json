@@ -7,8 +7,8 @@
 	},
 	"passes": [
 		{
-			"vertex_shader": "stp_display:post/capture",
-			"fragment_shader": "stp_display:post/capture",
+			"vertex_shader": "scoretoposteffect:post/shadertoy_capture",
+			"fragment_shader": "scoretoposteffect:post/shadertoy_capture",
 			"inputs": [
 				{
 					"sampler_name": "In",
@@ -18,11 +18,11 @@
 			"output": "bus"
 		},
 		{
-			"vertex_shader": "stp_display:post/panel",
-			"fragment_shader": "stp_display:post/panel",
+			"vertex_shader": "scoretoposteffect:post/shadertoy",
+			"fragment_shader": "scoretoposteffect:post/score_display",
 			"inputs": [
 				{
-					"sampler_name": "In",
+					"sampler_name": "ScoreData",
 					"target": "bus"
 				}
 			],
