@@ -36,9 +36,10 @@ Examples are in [`custom`](ScoreToPosteffectRP/assets/custom) ([`showscore.json`
 /function stp:update
 ```
 
-After binding `minecraft:main` as `"sampler_name": "In"` in the reading pass of your post-effect JSON, add the following to your `.fsh`:
+After binding `minecraft:main` as `"sampler_name": "In"` in the reading pass of your post-effect JSON, declare the following at the top of your `.fsh`:
 
 ```glsl
+#version 330
 #include <zstp:score.glsl>
 ```
 
@@ -53,7 +54,7 @@ The variables available from scoreboard values are as follows:
 
 ## Add a Shadertoy effect
 
-Save your Shadertoy code as a `.fsh` file and prepend these five lines:
+Save your Shadertoy code as `assets/<namespace>/shaders/post/<name>.fsh` and prepend these five lines:
 
 ```glsl
 #version 330 // #
@@ -63,7 +64,16 @@ Save your Shadertoy code as a `.fsh` file and prepend these five lines:
 #endif
 ```
 
-Copy [`test.json`](ScoreToPosteffectRP/assets/custom/post_effect/test.json) to `assets/<namespace>/post_effect/<name>.json` and set `fragment_shader` in the first pass to your `.fsh` (for example, `"example:post/wave"`). Reload with **F3+T**, run `/posteffect add @s <namespace>:<name>`, and then run `/function stp:update`. [`custom`](ScoreToPosteffectRP/assets/custom) is also an example of this format.
+Copy [`test.json`](ScoreToPosteffectRP/assets/custom/post_effect/test.json) to `assets/<namespace>/post_effect/<name>.json` and replace `"custom:post/test"` in `fragment_shader` of the first pass with your `.fsh` (`"<namespace>:post/<name>"`).
+
+Reload with **F3+T**, then run the following commands:
+
+```mcfunction
+/posteffect add @s <namespace>:<name>
+/function stp:update
+```
+
+Scoreboard values are mapped to the following Shadertoy variables (example: [`custom`](ScoreToPosteffectRP/assets/custom)):
 
 | Variable | Description |
 | --- | --- |

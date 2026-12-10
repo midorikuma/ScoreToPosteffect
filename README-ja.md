@@ -36,9 +36,10 @@ Minecraft Java Edition 26.4 で、スコアボードの値を Shadertoy 形式�
 /function stp:update
 ```
 
-ポストエフェクト JSON の読み取りパスで、`minecraft:main` を `"sampler_name": "In"` として入力させた後、`.fsh` に以下を追加します。
+ポストエフェクト JSON の読み取りパスで、`minecraft:main` を `"sampler_name": "In"` として入力させた後、`.fsh` の先頭に次を宣言します。
 
 ```glsl
+#version 330
 #include <zstp:score.glsl>
 ```
 
@@ -53,7 +54,7 @@ Minecraft Java Edition 26.4 で、スコアボードの値を Shadertoy 形式�
 
 ## Shadertoy エフェクトを追加する
 
-Shadertoy のコードをそのまま `.fsh` で保存し、先頭に次の5行を付けます。
+Shadertoy のコードをそのまま `assets/<namespace>/shaders/post/<name>.fsh` で保存し、先頭に次の5行を付けます。
 
 ```glsl
 #version 330 // #
@@ -63,7 +64,16 @@ Shadertoy のコードをそのまま `.fsh` で保存し、先頭に次の5行�
 #endif
 ```
 
-[`test.json`](ScoreToPosteffectRP/assets/custom/post_effect/test.json) を `assets/<namespace>/post_effect/<name>.json` にコピーし、1つ目のパスの `fragment_shader` を追加した `.fsh`（例: `"example:post/wave"`）に変更します。**F3+T** で再読み込み後、`/posteffect add @s <namespace>:<name>` を実行してから `/function stp:update` を実行します。[`custom`](ScoreToPosteffectRP/assets/custom) はこの形式の実装例でもあります。
+[`test.json`](ScoreToPosteffectRP/assets/custom/post_effect/test.json) を `assets/<namespace>/post_effect/<name>.json` にコピーし、1つ目のパスの `fragment_shader` にある `"custom:post/test"` を追加した `.fsh`（`"<namespace>:post/<name>"`）に変更します。
+
+**F3+T** で再読み込み後、以下のコマンドを実行します。
+
+```mcfunction
+/posteffect add @s <namespace>:<name>
+/function stp:update
+```
+
+スコア由来の値は、Shadertoy で使われる次の変数から参照できます（実装例: [`custom`](ScoreToPosteffectRP/assets/custom)）。
 
 | 変数 | 内容 |
 | --- | --- |

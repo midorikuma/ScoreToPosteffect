@@ -1,5 +1,6 @@
 #ifndef STP_SCORE_GLSL
 #define STP_SCORE_GLSL
+#extension GL_ARB_separate_shader_objects : require
 #include <zstp:wire.glsl>
 #include <minecraft:globals.glsl>
 bool stp_reserved(ivec2 p) {
@@ -77,8 +78,6 @@ layout(location = STP_LOCATION) flat out uvec4 stp_v;
 layout(location = STP_LOCATION) flat in uvec4 stp_v;
 #define stp (stp_make(stp_v))
 #elif defined(SHADERTOY)
-#extension GL_ARB_separate_shader_objects : require
-
 layout(std140) uniform SamplerInfo {
 	vec2 OutSize;
 	vec2 InSize;
