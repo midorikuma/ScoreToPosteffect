@@ -29,13 +29,6 @@ A library for Minecraft Java Edition 26.4 that passes scoreboard values to Shade
 
 ## Read values in an existing post effect
 
-Examples are in [`custom`](ScoreToPosteffectRP/assets/custom) ([`showscore.json`](ScoreToPosteffectRP/assets/custom/post_effect/showscore.json) / [`showscore.fsh`](ScoreToPosteffectRP/assets/custom/shaders/post/showscore.fsh), [`test.json`](ScoreToPosteffectRP/assets/custom/post_effect/test.json) / [`test.fsh`](ScoreToPosteffectRP/assets/custom/shaders/post/test.fsh)).
-
-```mcfunction
-/posteffect add @s custom:test
-/function stp:update
-```
-
 After binding `minecraft:main` as `"sampler_name": "In"` in the reading pass of your post-effect JSON, declare the following at the top of your `.fsh`:
 
 ```glsl
@@ -73,7 +66,7 @@ Reload with **F3+T**, then run the following commands:
 /function stp:update
 ```
 
-Scoreboard values are mapped to the following Shadertoy variables (example: [`custom`](ScoreToPosteffectRP/assets/custom)):
+Scoreboard values are mapped to the following Shadertoy variables (example: [`test.fsh`](ScoreToPosteffectRP/assets/custom/shaders/post/test.fsh)):
 
 | Variable | Description |
 | --- | --- |
@@ -81,3 +74,12 @@ Scoreboard values are mapped to the following Shadertoy variables (example: [`cu
 | `iMouse` | `stp.rgba` (values from `stp.r`–`stp.a`, `vec4`) |
 | `iTime` | `stp.time` (elapsed seconds since `/function stp:update`, `float`) |
 | `iResolution` | Render target size (`vec3`) |
+
+## Examples
+
+Examples are in [`custom`](ScoreToPosteffectRP/assets/custom) ([`showscore.json`](ScoreToPosteffectRP/assets/custom/post_effect/showscore.json) / [`showscore.fsh`](ScoreToPosteffectRP/assets/custom/shaders/post/showscore.fsh), [`test.json`](ScoreToPosteffectRP/assets/custom/post_effect/test.json) / [`test.fsh`](ScoreToPosteffectRP/assets/custom/shaders/post/test.fsh)).
+
+```mcfunction
+/posteffect add @s custom:test
+/function stp:update
+```

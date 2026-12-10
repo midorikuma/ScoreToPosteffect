@@ -29,13 +29,6 @@ Minecraft Java Edition 26.4 で、スコアボードの値を Shadertoy 形式�
 
 ## 既存のポストエフェクトで値を読む
 
-実装例は [`custom`](ScoreToPosteffectRP/assets/custom)（[`showscore.json`](ScoreToPosteffectRP/assets/custom/post_effect/showscore.json) / [`showscore.fsh`](ScoreToPosteffectRP/assets/custom/shaders/post/showscore.fsh)、[`test.json`](ScoreToPosteffectRP/assets/custom/post_effect/test.json) / [`test.fsh`](ScoreToPosteffectRP/assets/custom/shaders/post/test.fsh)）にあります。
-
-```mcfunction
-/posteffect add @s custom:test
-/function stp:update
-```
-
 ポストエフェクト JSON の読み取りパスで、`minecraft:main` を `"sampler_name": "In"` として入力させた後、`.fsh` の先頭に次を宣言します。
 
 ```glsl
@@ -73,7 +66,7 @@ Shadertoy のコードをそのまま `assets/<namespace>/shaders/post/<name>.fs
 /function stp:update
 ```
 
-スコア由来の値は、Shadertoy で使われる次の変数から参照できます（実装例: [`custom`](ScoreToPosteffectRP/assets/custom)）。
+スコア由来の値は、Shadertoy で使われる次の変数から参照できます（実装例: [`test.fsh`](ScoreToPosteffectRP/assets/custom/shaders/post/test.fsh)）。
 
 | 変数 | 内容 |
 | --- | --- |
@@ -81,3 +74,12 @@ Shadertoy のコードをそのまま `assets/<namespace>/shaders/post/<name>.fs
 | `iMouse` | `stp.rgba`（`stp.r`〜`stp.a` の値、`vec4`） |
 | `iTime` | `stp.time`（`/function stp:update` 後の経過秒数、`float`） |
 | `iResolution` | 描画サイズ（`vec3`） |
+
+## 実装例
+
+実装例は [`custom`](ScoreToPosteffectRP/assets/custom)（[`showscore.json`](ScoreToPosteffectRP/assets/custom/post_effect/showscore.json) / [`showscore.fsh`](ScoreToPosteffectRP/assets/custom/shaders/post/showscore.fsh)、[`test.json`](ScoreToPosteffectRP/assets/custom/post_effect/test.json) / [`test.fsh`](ScoreToPosteffectRP/assets/custom/shaders/post/test.fsh)）にあります。
+
+```mcfunction
+/posteffect add @s custom:test
+/function stp:update
+```
