@@ -7,31 +7,39 @@ A library for Minecraft Java Edition 26.4 that passes scoreboard values to Shade
 ## Set up
 
 1. Put `ScoreToPosteffectDP` in the world's `datapacks` folder and enable `ScoreToPosteffectRP` in the client's `resourcepacks` folder.
-2. Run the following commands as a player to send a score and show the built-in display.
+2. Run the following commands as a player to set a score first.
 
 ```mcfunction
 /reload
 /scoreboard players set @s stp.score 12345
+```
+
+3. Finally, update the post-effect display to verify that the score is being sent.
+
+```mcfunction
+/posteffect add @s custom:showscore
 /function stp:update
-/posteffect add @s scoretoposteffect:score
+```
+
+`custom:showscore` is a sample display for verifying scores and can be removed during normal use.
+
+```mcfunction
+/posteffect remove @s custom:showscore
 ```
 
 ## Read values in an existing post effect
 
+Examples are in [`custom`](ScoreToPosteffectRP/assets/custom) ([`showscore.json`](ScoreToPosteffectRP/assets/custom/post_effect/showscore.json) / [`showscore.fsh`](ScoreToPosteffectRP/assets/custom/shaders/post/showscore.fsh), [`test.json`](ScoreToPosteffectRP/assets/custom/post_effect/test.json) / [`test.fsh`](ScoreToPosteffectRP/assets/custom/shaders/post/test.fsh)).
+
+```mcfunction
+/posteffect add @s custom:test
+/function stp:update
+```
+
 After binding `minecraft:main` as `"sampler_name": "In"` in the reading pass of your post-effect JSON, add the following to your `.fsh`:
 
 ```glsl
-uniform sampler2D InSampler;
-#include <scoretoposteffect:score.glsl>
-```
-
-In `.fsh`, call `stp_init();` once before reading values in `main()`.
-
-```glsl
-void main() {
-	stp_init();
-	// Read stp.score, stp.rgba, and stp.time when stp.valid is true.
-}
+#include <zstp:score.glsl>
 ```
 
 The variables available from scoreboard values are as follows:
@@ -43,20 +51,19 @@ The variables available from scoreboard values are as follows:
 | `stp.time` | Elapsed seconds since `/function stp:update` (`float`) |
 | `stp.valid` | Whether a valid value is available (`bool`) |
 
-See [`custom`](ScoreToPosteffectRP/assets/custom) ([`custom.json`](ScoreToPosteffectRP/assets/custom/post_effect/custom.json) / [`custom.fsh`](ScoreToPosteffectRP/assets/custom/shaders/post/custom.fsh)) for a minimal example.
-
 ## Add a Shadertoy effect
 
-Place your Shadertoy Image code in a `.fsh` file and prepend these four lines:
+Save your Shadertoy code as a `.fsh` file and prepend these five lines:
 
 ```glsl
 #version 330 // #
 #ifndef GL_ES
-# include <scoretoposteffect:shadertoy/fragment.glsl>
+#define SHADERTOY
+# include <zstp:score.glsl>
 #endif
 ```
 
-Copy [`custom.json`](ScoreToPosteffectRP/assets/custom/post_effect/custom.json) to `assets/<namespace>/post_effect/<name>.json` and set `fragment_shader` in the second pass to your `.fsh` (for example, `"example:post/wave"`). Reload with **F3+T** and run `/posteffect add @s <namespace>:<name>`. [`custom`](ScoreToPosteffectRP/assets/custom) is also an example of this format.
+Copy [`test.json`](ScoreToPosteffectRP/assets/custom/post_effect/test.json) to `assets/<namespace>/post_effect/<name>.json` and set `fragment_shader` in the first pass to your `.fsh` (for example, `"example:post/wave"`). Reload with **F3+T**, run `/posteffect add @s <namespace>:<name>`, and then run `/function stp:update`. [`custom`](ScoreToPosteffectRP/assets/custom) is also an example of this format.
 
 | Variable | Description |
 | --- | --- |

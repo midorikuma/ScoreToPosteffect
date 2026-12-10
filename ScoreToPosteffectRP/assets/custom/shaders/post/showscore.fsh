@@ -1,38 +1,8 @@
 #version 330 // #
 #ifndef GL_ES
-# include <scoretoposteffect:shadertoy/fragment.glsl>
+#define SHADERTOY
+# include <zstp:score.glsl>
 #endif
-
-// Shadertoy Image pass starts here.
-#ifdef GL_ES
-precision highp int;
-#endif
-
-struct StpDisplayData {
-	int score;
-	ivec4 rgba;
-	bool valid;
-};
-
-uvec3 stp_display_texel(int x) {
-	return uvec3(round(texelFetch(iChannel0, ivec2(x, 0), 0).rgb * 255.0));
-}
-
-StpDisplayData stp_display_read() {
-	if (any(notEqual(textureSize(iChannel0, 0), ivec2(4, 1)))) {
-		// Sample data for a Shadertoy preview with no channel configured.
-		return StpDisplayData(12345, ivec4(32, 128, 255, 255), true);
-	}
-
-	uvec3 header = stp_display_texel(0);
-	if ((header.b & 128u) == 0u) return StpDisplayData(0, ivec4(0), false);
-
-	// The capture pass validates the packet before writing the data texture.
-	uvec3 upper = stp_display_texel(1);
-	uint score = header.r | (header.g << 8u) | (upper.r << 16u) | (upper.g << 24u);
-	ivec4 rgba = ivec4(ivec3(stp_display_texel(2)), int(stp_display_texel(3).r));
-	return StpDisplayData(int(score), rgba, true);
-}
 
 const int stp_display_glyphs[196] = int[196](
 	14, 17, 19, 21, 25, 17, 14,
@@ -130,16 +100,16 @@ int stp_display_time(int cell) {
 	}
 }
 
-int stp_display_cell(int row, int cell, StpDisplayData data) {
+int stp_display_cell(int row, int cell, int score, ivec4 rgba, bool valid) {
 	if (row == 0) {
-		if (data.valid) return cell < 5 ? stp_display_valid[cell] : stp_display_blank;
+		if (valid) return cell < 5 ? stp_display_valid[cell] : stp_display_blank;
 		return cell < 7 ? stp_display_invalid[cell] : stp_display_blank;
 	}
-	if (!data.valid) return stp_display_blank;
+	if (!valid) return stp_display_blank;
 
 	switch (row) {
-		case 1: return stp_display_score(cell, data.score);
-		case 2: return stp_display_color(cell, data.rgba);
+		case 1: return stp_display_score(cell, score);
+		case 2: return stp_display_color(cell, rgba);
 		default: return stp_display_time(cell);
 	}
 }
@@ -153,12 +123,8 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 	ivec2 local = ivec2(fragCoord) - ivec2(6, size.y - 6 - extent.y);
 	if (any(lessThan(size, extent + 12)) ||
 	    any(lessThan(local, ivec2(0))) || any(greaterThanEqual(local, extent))) {
-#ifdef GL_ES
-		fragColor = vec4(0.0, 0.0, 0.0, 1.0);
+		fragColor = vec4(0.0);
 		return;
-#else
-		discard;
-#endif
 	}
 	local.y = extent.y - 1 - local.y;
 	ivec2 q = local / scale;
@@ -173,10 +139,10 @@ void mainImage(out vec4 fragColor, in vec2 fragCoord) {
 	int y = q.y % 9;
 	if (x >= 5 || y >= 7) return;
 
-	StpDisplayData data = stp_display_read();
-	int glyph = stp_display_cell(row, q.x / 6, data);
+	bool valid = iSampleRate != 0.0 || any(notEqual(iMouse, vec4(0.0))) || iTime > 0.0;
+	int glyph = stp_display_cell(row, q.x / 6, int(iSampleRate), ivec4(iMouse), valid);
 	if (((stp_display_glyphs[glyph * 7 + y] >> (4 - x)) & 1) != 0) {
-		vec4 statusColor = data.valid ? vec4(0.2, 1.0, 0.3, 1.0) : vec4(1.0, 0.2, 0.2, 1.0);
+		vec4 statusColor = valid ? vec4(0.2, 1.0, 0.3, 1.0) : vec4(1.0, 0.2, 0.2, 1.0);
 		fragColor = row == 0 ? statusColor : vec4(0.94, 0.98, 1.0, 1.0);
 	}
 }

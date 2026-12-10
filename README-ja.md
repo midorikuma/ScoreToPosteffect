@@ -7,31 +7,39 @@ Minecraft Java Edition 26.4 で、スコアボードの値を Shadertoy 形式�
 ## 導入
 
 1. `ScoreToPosteffectDP` をワールドの `datapacks` に、`ScoreToPosteffectRP` をクライアントの `resourcepacks` に入れて有効にします。
-2. プレイヤーとして次のコマンドを実行し、スコア送信と表示を確認します。
+2. プレイヤーとして次のコマンドを実行し、まずはスコアを設定します。
 
 ```mcfunction
 /reload
 /scoreboard players set @s stp.score 12345
+```
+
+3. 最後にポストエフェクトの表示を更新することで、スコアが送信されていることを確認します。
+
+```mcfunction
+/posteffect add @s custom:showscore
 /function stp:update
-/posteffect add @s scoretoposteffect:score
+```
+
+`custom:showscore` はスコアを確認するためのサンプルなので普段は非表示で構いません。
+
+```mcfunction
+/posteffect remove @s custom:showscore
 ```
 
 ## 既存のポストエフェクトで値を読む
 
+実装例は [`custom`](ScoreToPosteffectRP/assets/custom)（[`showscore.json`](ScoreToPosteffectRP/assets/custom/post_effect/showscore.json) / [`showscore.fsh`](ScoreToPosteffectRP/assets/custom/shaders/post/showscore.fsh)、[`test.json`](ScoreToPosteffectRP/assets/custom/post_effect/test.json) / [`test.fsh`](ScoreToPosteffectRP/assets/custom/shaders/post/test.fsh)）にあります。
+
+```mcfunction
+/posteffect add @s custom:test
+/function stp:update
+```
+
 ポストエフェクト JSON の読み取りパスで、`minecraft:main` を `"sampler_name": "In"` として入力させた後、`.fsh` に以下を追加します。
 
 ```glsl
-uniform sampler2D InSampler;
-#include <scoretoposteffect:score.glsl>
-```
-
-`.fsh` にて `main()` で値を読む前に `stp_init();` を1回呼びます。
-
-```glsl
-void main() {
-	stp_init();
-	// stp.valid が真のとき、stp.score / stp.rgba / stp.time を参照できます
-}
+#include <zstp:score.glsl>
 ```
 
 スコアから参照して使える変数は以下の通りです。
@@ -43,20 +51,19 @@ void main() {
 | `stp.time` | `/function stp:update` 後の経過秒数（`float`） |
 | `stp.valid` | 有効な値を受信しているか（`bool`） |
 
-実装例は [`custom`](ScoreToPosteffectRP/assets/custom)（[`custom.json`](ScoreToPosteffectRP/assets/custom/post_effect/custom.json) / [`custom.fsh`](ScoreToPosteffectRP/assets/custom/shaders/post/custom.fsh)）を参照してください。
-
 ## Shadertoy エフェクトを追加する
 
-Shadertoy の Image コードを `.fsh` にし、先頭に次の4行を付けます。
+Shadertoy のコードをそのまま `.fsh` で保存し、先頭に次の5行を付けます。
 
 ```glsl
 #version 330 // #
 #ifndef GL_ES
-# include <scoretoposteffect:shadertoy/fragment.glsl>
+#define SHADERTOY
+# include <zstp:score.glsl>
 #endif
 ```
 
-[`custom.json`](ScoreToPosteffectRP/assets/custom/post_effect/custom.json) を `assets/<namespace>/post_effect/<name>.json` にコピーし、2つ目のパスの `fragment_shader` を追加した `.fsh`（例: `"example:post/wave"`）に変更します。**F3+T** で再読み込み後、`/posteffect add @s <namespace>:<name>` で適用します。[`custom`](ScoreToPosteffectRP/assets/custom) はこの形式の実装例でもあります。
+[`test.json`](ScoreToPosteffectRP/assets/custom/post_effect/test.json) を `assets/<namespace>/post_effect/<name>.json` にコピーし、1つ目のパスの `fragment_shader` を追加した `.fsh`（例: `"example:post/wave"`）に変更します。**F3+T** で再読み込み後、`/posteffect add @s <namespace>:<name>` を実行してから `/function stp:update` を実行します。[`custom`](ScoreToPosteffectRP/assets/custom) はこの形式の実装例でもあります。
 
 | 変数 | 内容 |
 | --- | --- |

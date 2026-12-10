@@ -2,8 +2,8 @@
 	"targets": {},
 	"passes": [
 		{
-			"vertex_shader": "scoretoposteffect:post/all20",
-			"fragment_shader": "scoretoposteffect:post/slot_init",
+			"vertex_shader": "zstp:post/all20",
+			"fragment_shader": "zstp:post/slot_init",
 			"inputs": [],
 			"output": "minecraft:main",
 			"uniforms": {

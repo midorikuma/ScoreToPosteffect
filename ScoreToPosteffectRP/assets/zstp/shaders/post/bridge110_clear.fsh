@@ -1,0 +1,7 @@
+#version 330
+#extension GL_ARB_separate_shader_objects : require
+layout(location = 0) out vec4 fragColor;
+#include <zstp:codec.glsl>
+void main() {
+	fragColor = vec4(stp_clear_rgb(int(gl_FragCoord.x)), 1.0);
+}

@@ -1,8 +1,8 @@
 #version 330
 #extension GL_ARB_separate_shader_objects : require
 uniform sampler2D InSampler;
-#include <scoretoposteffect:wire.glsl>
-#include <scoretoposteffect:position.glsl>
+#include <zstp:wire.glsl>
+#include <zstp:position.glsl>
 layout(location = 0) flat out uvec4 stp_packed;
 void main() {
 	int id = gl_VertexIndex;

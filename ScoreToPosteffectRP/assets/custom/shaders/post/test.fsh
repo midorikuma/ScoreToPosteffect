@@ -1,6 +1,7 @@
 #version 330 // #
 #ifndef GL_ES
-# include <scoretoposteffect:shadertoy/fragment.glsl>
+#define SHADERTOY
+include <zstp:score.glsl>
 #endif
 
 void mainImage(out vec4 fragColor, in vec2 fragCoord) {

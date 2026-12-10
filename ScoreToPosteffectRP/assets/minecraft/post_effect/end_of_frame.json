@@ -9,8 +9,8 @@
 	},
 	"passes": [
 		{
-			"vertex_shader": "scoretoposteffect:post/bridge131_capture",
-			"fragment_shader": "scoretoposteffect:post/bridge110_capture",
+			"vertex_shader": "zstp:post/bridge131_capture",
+			"fragment_shader": "zstp:post/bridge110_capture",
 			"inputs": [
 				{
 					"sampler_name": "In",
@@ -20,8 +20,8 @@
 			"output": "saved"
 		},
 		{
-			"vertex_shader": "scoretoposteffect:post/all4",
-			"fragment_shader": "scoretoposteffect:post/bridge110_restore",
+			"vertex_shader": "zstp:post/all4",
+			"fragment_shader": "zstp:post/bridge110_restore",
 			"inputs": [
 				{
 					"sampler_name": "In",

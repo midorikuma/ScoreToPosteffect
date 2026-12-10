@@ -3,7 +3,7 @@
 layout(std140) uniform SamplerInfo {
 	vec2 OutSize;
 };
-#include <scoretoposteffect:position.glsl>
+#include <zstp:position.glsl>
 void main() {
-	gl_Position = stp_strip(OutSize, 4.0);
+	gl_Position = stp_strip(OutSize, 20.0);
 }

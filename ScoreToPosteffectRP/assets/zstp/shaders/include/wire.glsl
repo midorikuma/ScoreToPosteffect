@@ -1,6 +1,6 @@
 #ifndef STP_WIRE_GLSL
 #define STP_WIRE_GLSL
-#include <scoretoposteffect:codec.glsl>
+#include <zstp:codec.glsl>
 // Independent four-bit slots; ZigZag sign is in the least significant bit.
 // G=240+d implies d<=15; B=80+d identifies the V221 raw format.
 bool stp_header_valid(uvec3 rgb) {

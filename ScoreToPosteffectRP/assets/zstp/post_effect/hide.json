@@ -1,0 +1,32 @@
+{
+	"targets": {
+		"line": {
+			"width": 20,
+			"height": 1
+		}
+	},
+	"passes": [
+		{
+			"vertex_shader": "minecraft:core/screentriangle",
+			"fragment_shader": "zstp:post/hide_capture",
+			"inputs": [
+				{
+					"sampler_name": "In",
+					"target": "minecraft:main"
+				}
+			],
+			"output": "line"
+		},
+		{
+			"vertex_shader": "zstp:post/all20",
+			"fragment_shader": "zstp:post/bridge110_restore",
+			"inputs": [
+				{
+					"sampler_name": "In",
+					"target": "line"
+				}
+			],
+			"output": "minecraft:main"
+		}
+	]
+}
